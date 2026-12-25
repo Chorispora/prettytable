@@ -568,6 +568,19 @@ class TestBasic:
         with pytest.raises(ValueError):
             city_data.add_column("City name", ["Geelong", 2, 3, 4, 5, 6, 7, 8, 9, 10])
 
+    @pytest.mark.parametrize("existing_fields", [[], ["name", "owner"]])
+    @pytest.mark.parametrize("round_trip", [False, True])
+    def test_add_column_with_no_rows(
+        self, existing_fields: list[str], round_trip: bool
+    ) -> None:
+        table = PrettyTable(existing_fields)
+        table.add_column("score", [7, 9])
+        if round_trip:
+            table = prettytable.from_json(table.get_json_string())
+
+        assert table.field_names == [*existing_fields, "score"]
+        assert table.rows == [[None] * len(existing_fields) + [n] for n in (7, 9)]
+
     def _test_no_blank_lines(self, table: PrettyTable) -> None:
         string = table.get_string()
         lines = string.split("\n")

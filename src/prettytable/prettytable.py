@@ -1920,7 +1920,8 @@ class PrettyTable:
 
         fieldname - name of the field to contain the new column of data
         column - column of data, should be a list with as many elements as the
-        table has rows
+        table has rows. If this creates the first rows, existing fields
+        receive None.
         align - desired alignment for this column - "l" for left, "c" for centre and
             "r" for right
         valign - desired vertical alignment for new columns - "t" for top,
@@ -1929,12 +1930,13 @@ class PrettyTable:
         if len(self._rows) in (0, len(column)):
             self._validate_align(align)
             self._validate_valign(valign)
+            existing_columns = len(self._field_names)
             self._field_names.append(fieldname)
             self._align[fieldname] = align
             self._valign[fieldname] = valign
             for i in range(len(column)):
                 if len(self._rows) < i + 1:
-                    self._rows.append([])
+                    self._rows.append([None] * existing_columns)
                     self._dividers.append(False)
                 self._rows[i].append(column[i])
         else:
