@@ -754,6 +754,21 @@ class TestBasic:
 +---------+---------+---------+
 """.strip()
 
+    @pytest.mark.parametrize(
+        ("field", "style", "heading"),
+        [
+            ("Straße", "upper", "STRASSE"),
+            ("ßeta", "cap", "Sseta"),
+            ("ßeta team", "title", "Sseta Team"),
+        ],
+    )
+    def test_header_style_expands_width(
+        self, field: str, style: str, heading: str
+    ) -> None:
+        table = PrettyTable([field], header_style=style)
+        table.add_row(["A"])
+        assert table.get_string().splitlines()[1].strip("| ") == heading
+
     def test_header_style_upper_setter(self) -> None:
         table = PrettyTable()
         table.header_style = "upper"
